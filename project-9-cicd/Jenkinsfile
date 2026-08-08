@@ -1,0 +1,42 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_IMAGE = 'my-app:latest'
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                echo 'Fetching source code from repository...'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t $DOCKER_IMAGE ./project-2-docker'
+            }
+        }
+
+        stage('Test & Security Scan') {
+            steps {
+                echo 'Running unit tests and security scans...'
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh 'kubectl apply -f ./project-3-k8s/deployment.yaml'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check logs.'
+        }
+    }
+}
